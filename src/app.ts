@@ -20,7 +20,7 @@ app.use(morgan("dev"));
 app.get("/", (_req, res) => {
   res.status(200).json({
     success: true,
-    message: "EduEnroll API is running!",
+    message: "EduEnroll API is running! with developer by Jahirul Islam",
   });
 });
 
