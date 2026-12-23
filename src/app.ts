@@ -10,6 +10,7 @@ import categoryRoutes from "./modules/categories/category.routes.js";
 import courseRoutes from "./modules/courses/course.routes.js";
 import enrollmentRoutes from "./modules/enrollments/enrollment.routes.js";
 import paymentRoutes from "./modules/payments/payment.routes.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 const app = express();
 
@@ -39,6 +40,7 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/courses", courseRoutes);
 app.use("/api/v1/enrollments", enrollmentRoutes);
 app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/users", userRoutes);
 
 app.use(errorHandler);
 
