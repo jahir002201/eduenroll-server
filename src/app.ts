@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import authRoutes from "./modules/auth/auth.routes.js";
 import errorHandler from "./middlewares/error.middleware.js";
 import categoryRoutes from "./modules/categories/category.routes.js";
+import courseRoutes from "./modules/courses/course.routes.js";
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get("/", (_req, res) => {
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/categories", categoryRoutes);
+app.use("/api/v1/courses", courseRoutes);
 
 app.use(errorHandler);
 
