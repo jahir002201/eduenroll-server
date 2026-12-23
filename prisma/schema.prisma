@@ -1,15 +1,170 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum PaymentGateway {
+  SSLCOMMERZ
+  STRIPE
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String?
+  googleId  String?  @unique
+  avatar    String?
+  role      UserRole @default(STUDENT)
+  isBlocked Boolean  @default(false)
+
+  courses     Course[]     @relation("InstructorCourses")
+  enrollments Enrollment[]
+  payments    Payment[]
+  reviews     Review[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([role])
+  @@map("users")
+}
+
+model Category {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  image       String?
+
+  courses   Course[]
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("categories")
+}
+
+model Course {
+  id          String      @id @default(uuid())
+  title       String
+  slug        String      @unique
+  description String      @db.Text
+  thumbnail   String?
+  price       Decimal     @default(0) @db.Decimal(10, 2)
+  level       CourseLevel @default(BEGINNER)
+  duration    Int?
+  isPublished Boolean     @default(false)
+
+  instructorId String
+  categoryId   String
+
+  instructor User     @relation("InstructorCourses", fields: [instructorId], references: [id], onDelete: Restrict)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  enrollments Enrollment[]
+  reviews     Review[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([instructorId])
+  @@index([categoryId])
+  @@index([isPublished, createdAt])
+  @@index([price])
+  @@map("courses")
+}
+
+model Enrollment {
+  id         String           @id @default(uuid())
+  status     EnrollmentStatus @default(PENDING)
+  enrolledAt DateTime         @default(now())
+
+  studentId String
+  courseId  String
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  payments Payment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([studentId, courseId])
+  @@index([courseId, status])
+  @@index([studentId, status])
+  @@map("enrollments")
+}
+
+model Payment {
+  id                   String         @id @default(uuid())
+  amount               Decimal        @db.Decimal(10, 2)
+  currency             String         @default("BDT")
+  status               PaymentStatus  @default(PENDING)
+  gateway              PaymentGateway @default(SSLCOMMERZ)
+  transactionId        String         @unique
+  gatewayTransactionId String?        @unique
+  gatewayResponse      Json?
+
+  userId       String
+  enrollmentId String
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  enrollment Enrollment @relation(fields: [enrollmentId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId, status])
+  @@index([enrollmentId])
+  @@map("payments")
+}
+
+model Review {
+  id      String  @id @default(uuid())
+  rating  Int
+  comment String? @db.Text
+
+  studentId String
+  courseId  String
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([studentId, courseId])
+  @@index([courseId])
+  @@map("reviews")
 }
