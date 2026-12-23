@@ -39,14 +39,15 @@ enum PaymentGateway {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  name      String
-  email     String   @unique
-  password  String?
-  googleId  String?  @unique
-  avatar    String?
-  role      UserRole @default(STUDENT)
-  isBlocked Boolean  @default(false)
+  id               String   @id @default(uuid())
+  name             String
+  email            String   @unique
+  password         String?
+  googleId         String?  @unique
+  avatar           String?
+  refreshTokenHash String?  @map("refresh_token_hash")
+  role             UserRole @default(STUDENT)
+  isBlocked        Boolean  @default(false)
 
   courses     Course[]     @relation("InstructorCourses")
   enrollments Enrollment[]
