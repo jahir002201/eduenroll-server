@@ -9,6 +9,7 @@ import errorHandler from "./middlewares/error.middleware.js";
 import categoryRoutes from "./modules/categories/category.routes.js";
 import courseRoutes from "./modules/courses/course.routes.js";
 import enrollmentRoutes from "./modules/enrollments/enrollment.routes.js";
+import paymentRoutes from "./modules/payments/payment.routes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan("dev"));
 
@@ -36,6 +38,7 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/courses", courseRoutes);
 app.use("/api/v1/enrollments", enrollmentRoutes);
+app.use("/api/v1/payments", paymentRoutes);
 
 app.use(errorHandler);
 
