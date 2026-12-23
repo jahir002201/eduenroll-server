@@ -197,3 +197,37 @@ export async function getAllEnrollments(
     },
   };
 }
+
+export async function completeEnrollment(
+  instructorId: string,
+  enrollmentId: string,
+) {
+  const enrollment = await prisma.enrollment.findFirst({
+    where: {
+      id: enrollmentId,
+      course: {
+        instructorId,
+      },
+    },
+  });
+
+  if (!enrollment) {
+    throw new AppError(404, "Enrollment not found.");
+  }
+
+  if (enrollment.status !== EnrollmentStatus.ACTIVE) {
+    throw new AppError(
+      400,
+      "Only active enrollments can be completed.",
+    );
+  }
+
+  return prisma.enrollment.update({
+    where: {
+      id: enrollmentId,
+    },
+    data: {
+      status: EnrollmentStatus.COMPLETED,
+    },
+  });
+}

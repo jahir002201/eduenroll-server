@@ -4,6 +4,7 @@ import {
   studentGetMyEnrollments,
   instructorGetEnrollments,
   adminGetAllEnrollments,
+  instructorCompleteEnrollment,
 } from "./enrollment.controller.js";
 import authenticate from "../../middlewares/auth.middleware.js";
 import { authorize } from "../../middlewares/role.middleware.js";
@@ -39,6 +40,13 @@ router.get(
   authenticate,
   authorize("ADMIN"),
   adminGetAllEnrollments,
+);
+
+router.patch(
+  "/:id/complete",
+  authenticate,
+  authorize("INSTRUCTOR"),
+  instructorCompleteEnrollment,
 );
 
 export default router;

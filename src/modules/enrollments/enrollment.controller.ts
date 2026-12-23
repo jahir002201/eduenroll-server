@@ -2,12 +2,14 @@ import type { Request, Response, NextFunction } from "express";
 import {
   createEnrollmentSchema,
   enrollmentQuerySchema,
+  enrollmentIdSchema,
 } from "./enrollment.validation.js";
 import {
   createEnrollment,
   getMyEnrollments,
   getInstructorEnrollments,
   getAllEnrollments,
+  completeEnrollment,
 } from "./enrollment.service.js";
 
 // Format timestamps
@@ -148,6 +150,29 @@ export async function adminGetAllEnrollments(
         ...result,
         enrollments: result.enrollments.map(formatEnrollment),
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function instructorCompleteEnrollment(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const { id } = enrollmentIdSchema.parse(req.params);
+
+    const enrollment = await completeEnrollment(
+      req.user!.id,
+      id,
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Enrollment completed successfully.",
+      data: enrollment,
     });
   } catch (error) {
     next(error);
