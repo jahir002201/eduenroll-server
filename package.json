@@ -36,7 +36,7 @@
     "@types/morgan": "^1.9.10",
     "prisma": "^6.19.3",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "typescript": "~5.9"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
