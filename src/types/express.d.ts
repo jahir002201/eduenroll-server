@@ -1,16 +1,13 @@
+
 import type { UserRole } from "@prisma/client";
 
-declare global {
-  namespace Express {
-    interface User {
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: {
       id: string;
       email: string;
       role: UserRole;
-    }
-
-    interface Request {
-      user?: User;
-    }
+    };
   }
 }
 
