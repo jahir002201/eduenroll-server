@@ -90,9 +90,13 @@ Backend server:
 
 `http://localhost:5000`
 
+and live Link: `https://eduenroll-server.vercel.app`
+
 API base URL:
 
 `http://localhost:5000/api/v1`
+
+and live API base URL: `https://eduenroll-server.vercel.app/api/v1`
 
 ## API Modules
 
